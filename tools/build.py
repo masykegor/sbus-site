@@ -101,8 +101,12 @@ def ghost(label, href, h=56):
             'border:1px solid rgba(232,193,112,.5);color:%s;font-weight:700;font-size:15px">%s</a>') % (href, h, GOLD, label)
 
 
-def ph(label, h, radius=24, extra="", aria=None):
+def ph(label, h, radius=24, extra="", aria=None, src=None, pos="50% 50%"):
     aria = aria or label
+    if src:
+        return ('<div class="ph" role="img" aria-label="%s" style="height:%dpx;border-radius:%dpx;border:1px solid rgba(232,193,112,.22);box-sizing:border-box;%s">'
+                '<img class="in" src="/assets/img/%s" alt="%s" loading="lazy" decoding="async" style="width:100%%;height:100%%;object-fit:cover;object-position:%s">'
+                '</div>') % (aria, h, radius, extra, src, aria, pos)
     return ('<div class="ph" role="img" aria-label="%s" style="height:%dpx;border-radius:%dpx;border:1px solid rgba(232,193,112,.22);box-sizing:border-box;%s">'
             '<div class="in" style="background:radial-gradient(ellipse at 30%% 20%%,rgba(232,193,112,.16),transparent 60%%),repeating-linear-gradient(135deg,#141926 0px,#141926 16px,#171D2C 16px,#171D2C 32px)"></div>'
             '<div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#C9B27A;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase">[%s]</div>'
@@ -309,7 +313,7 @@ def home():
         '<div style="display:flex;flex-wrap:wrap;gap:56px;align-items:center">'
         '<div class="rv" style="flex:1 1 380px;min-width:0">' + eyebrow("Автопарк") + h2("Салон, у якому<br>видихаєш", 56) + '<ul style="margin:24px 0 36px;padding:0;list-style:none;border-top:1px solid %s">%s</ul>%s</div>' % (LINE, specs, ghost("Дивитись автопарк", "/fleet/"))
         + '<div class="rvi" style="flex:1.4 1 520px;min-width:0;display:flex;flex-wrap:wrap;gap:16px">'
-        + '<div style="flex:2 1 300px">%s</div><div style="flex:1 1 180px;display:flex;flex-direction:column;gap:16px"><div>%s</div><div>%s</div></div></div></div>' % (ph("Фото салону", 440), ph("Фото багажного відсіку", 212), ph("Фото автомобіля зовні", 212))) + '</section>')
+        + '<div style="flex:2 1 300px">%s</div><div style="flex:1 1 180px;display:flex;flex-direction:column;gap:16px"><div>%s</div><div>%s</div></div></div></div>' % (ph("Салон мікроавтобуса", 440, src="salon-aisle.jpg", pos="50% 55%"), ph("Деталі салону з підсвіткою", 212, src="detail-light.jpg"), ph("Мікроавтобус зовні", 212, src="car-exterior.jpg", pos="50% 60%"))) + '</section>')
 
     # how
     steps = [("Заявка", "Оберіть маршрут і дату або напишіть у месенджер."), ("Підтвердження", "Менеджер передзвонить, уточнить адресу та деталі поїздки."), ("Деталі рейсу", "Надішлемо час виїзду, контакти водія та номер авто."), ("Дорога", "Wi-Fi, зарядки, кондиціонер і досвідчений водій — просто їдьте.")]
@@ -475,9 +479,9 @@ def fleet():
     hero = glow_bg(header("fleet") + container(
         '<h1 class="fu" style="margin:24px 0 20px;font-family:%s;font-weight:800;font-size:76px;line-height:1">Наш <em class="gt" style="font-style:normal">автопарк</em></h1>' % SERIF
         + '<p class="fu d1" style="margin:0 0 56px;font-size:19px;line-height:1.7;color:%s;max-width:620px">Мікроавтобуси підвищеного комфорту. Кожен автомобіль проходить регулярне технічне обслуговування.</p>' % MUTE
-        + '<div class="fi d2" style="border-radius:32px;overflow:hidden">%s</div>' % ph("Головне фото: мікроавтобус на дорозі", 560, 32), pad="24px 32px 80px"))
+        + '<div class="fi d2" style="display:flex;flex-wrap:wrap;gap:20px"><div style="flex:1 1 300px">%s</div><div style="flex:1 1 300px">%s</div></div>' % (ph("Мікроавтобус Volkswagen Crafter", 560, 32, src="car-exterior.jpg", pos="50% 70%"), ph("Мікроавтобус з відкритими дверима", 560, 32, src="car-door.jpg", pos="50% 60%")), pad="24px 32px 80px"))
     gallery = '<section style="padding:0 0 100px">' + container('<div class="rv">' + eyebrow("Салон") + h2("Деталі, які <em class=\"gt\" style=\"font-style:normal\">відчуваєш</em>", 56) + '</div><div style="display:flex;flex-wrap:wrap;gap:20px;margin-top:40px">'
-        + '<div class="rvi" style="flex:2 1 520px">%s</div><div class="rvi" style="flex:1 1 280px">%s</div><div class="rvi" style="flex:1 1 280px">%s</div><div class="rvi" style="flex:1 1 280px">%s</div><div class="rvi" style="flex:2 1 520px">%s</div></div>' % (ph("Фото салону, ряд сидінь", 360), ph("Фото: зарядки USB / Type-C", 360), ph("Фото: пледи", 360), ph("Фото: багажний відсік", 360), ph("Фото: водій біля авто", 360))) + '</section>'
+        + '<div class="rvi" style="flex:2 1 520px">%s</div><div class="rvi" style="flex:1 1 280px">%s</div><div class="rvi" style="flex:1 1 280px">%s</div><div class="rvi" style="flex:1 1 280px">%s</div><div class="rvi" style="flex:2 1 520px">%s</div></div>' % (ph("Салон: ряди сидінь", 360, src="salon-rows.jpg", pos="50% 60%"), ph("Шкіряне крісло з регулюванням", 360, src="seat-1.jpg"), ph("Крісло з відкидною спинкою", 360, src="seat-2.jpg"), ph("Підсвітка та підстаканник", 360, src="detail-light.jpg"), ph("Салон: вид спереду", 360, src="salon-front.jpg", pos="50% 55%"))) + '</section>'
     specs_s = '<section style="padding:0 0 100px">' + container('<div style="display:flex;flex-wrap:wrap;gap:40px">%s</div>' % sp) + '</section>'
     safe = "".join('<li style="display:flex;gap:14px;align-items:center;padding:18px 0;border-bottom:1px solid %s;font-size:17px">%s%s</li>' % (LINE, check_svg(), t) for t in ["Регулярне технічне обслуговування", "Досвідчені водії", "[УТОЧНИТИ: страхування пасажирів]", "[УТОЧНИТИ: ліцензія перевізника]"])
     sv = '<section style="padding:0 0 120px">' + container('<div style="display:flex;flex-wrap:wrap;gap:56px;align-items:center"><div class="rv" style="flex:1 1 380px">' + eyebrow("Безпека і сервіс") + h2("Спокій у дорозі", 52) + '</div><ul class="rv" style="flex:1 1 460px;margin:0;padding:0;list-style:none;border-top:1px solid %s">%s</ul></div>' % (LINE, safe)) + '</section>'
