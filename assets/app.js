@@ -1,0 +1,57 @@
+(function () {
+  var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
+  var q = new URLSearchParams(location.search);
+  KEYS.forEach(function (k) {
+    var v = q.get(k);
+    if (v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  });
+
+  // Prefill the order form from the home search (?from=..&to=..&date=..&seats=..)
+  ['from', 'to', 'date', 'seats'].forEach(function (k) {
+    var v = q.get(k);
+    var el = document.querySelector('form.lead [name="' + k + '"]');
+    if (!v || !el) return;
+    if (el.tagName === 'SELECT') {
+      for (var i = 0; i < el.options.length; i++) {
+        if (el.options[i].text === v) { el.selectedIndex = i; break; }
+      }
+    } else { el.value = v; }
+  });
+
+  document.querySelectorAll('form.lead').forEach(function (form) {
+    var msg = form.querySelector('.lead-msg');
+    var btn = form.querySelector('button[type="submit"]');
+    function show(text, ok) {
+      if (!msg) return;
+      msg.textContent = text;
+      msg.className = 'lead-msg' + (ok ? ' ok' : '');
+      msg.hidden = false;
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var data = {};
+      new FormData(form).forEach(function (v, k) { data[k] = String(v); });
+      var consent = form.querySelector('[name="consent"]');
+      if (consent && !consent.checked) { show('Підтвердіть згоду на обробку даних.', false); return; }
+      if (!data.tel || data.tel.replace(/\D/g, '').length < 7) { show('Вкажіть, будь ласка, номер телефону.', false); return; }
+      data.page = location.pathname;
+      KEYS.forEach(function (k) {
+        var v = '';
+        try { v = sessionStorage.getItem(k) || ''; } catch (e2) {}
+        if (v) data[k] = v;
+      });
+      if (btn) btn.disabled = true;
+      fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok }; }); })
+        .then(function (res) {
+          if (res.ok) { location.href = '/thank-you/'; return; }
+          show('Не вдалося надіслати. Зателефонуйте нам або напишіть у месенджер.', false);
+          if (btn) btn.disabled = false;
+        })
+        .catch(function () {
+          show('Помилка мережі. Зателефонуйте нам або напишіть у месенджер.', false);
+          if (btn) btn.disabled = false;
+        });
+    });
+  });
+})();
