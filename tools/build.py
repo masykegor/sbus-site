@@ -372,6 +372,9 @@ def route():
     body_main = '<section style="padding:40px 0 120px">' + container('<div style="display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">%s%s</div>' % (left, side)) + '</section>'
 
     other = "".join(('<a class="card" href="Route.dc.html" style="flex:1 1 240px;min-width:0;background:%s;border:1px solid %s;border-radius:24px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-family:%s;font-size:24px;font-weight:800">%s</span>%s</a>') % (SURF, LINE, SERIF, c, arrow_svg()) for c in ["Україна → Німеччина", "Україна → Нідерланди", "Україна → Бельгія", "Україна → Польща"])
+    if d["kind"] == "md":
+        other = ('<a class="card" href="/transfer-aeroport-kyshyniv/" style="flex:1 1 100%%;min-width:0;background:%s;border:1px solid rgba(232,193,112,.35);border-radius:24px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:12px">'
+                 '<span style="font-family:%s;font-size:26px;font-weight:800">Трансфер Київ — аеропорт Кишинева та назад</span>%s</a>') % (SURF, SERIF, arrow_svg()) + other
     more = '<section style="padding:0 0 120px">' + container('<div class="rv">' + eyebrow("Інші напрямки") + '</div><div style="display:flex;flex-wrap:wrap;gap:20px">%s</div>' % other) + '</section>'
     return page("SBUS — маршрут Київ → Кишинів", hero + body_main + more + contact_strip() + footer(), 1440, 3000)
 
@@ -529,7 +532,8 @@ import html as _html
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUTDIR = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.abspath(os.path.join(HERE, ".."))
+_args = [a for a in sys.argv[1:] if not a.startswith("--")]
+OUTDIR = os.path.abspath(_args[0]) if _args else os.path.abspath(os.path.join(HERE, ".."))
 
 CONFIG = {
     "site": "https://sbus.europe",
@@ -593,6 +597,7 @@ EXTRA_CSS = """
 [style*="max-width:1200px"],[style*="max-width:1100px"],[style*="max-width:960px"],[style*="max-width:880px"]{padding-left:20px!important;padding-right:20px!important}
 [style*="padding:48px"],[style*="padding:44px"],[style*="padding:40px"],[style*="padding:36px"]{padding:24px!important}
 }
+form.lead>div{flex:0 0 auto!important}
 """
 
 
@@ -607,7 +612,7 @@ def page(title, body, pw=0, ph_=0):
             '<title>%s</title>\n<meta name="description" content="%s">\n%s<link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="website"><meta property="og:locale" content="uk_UA"><meta property="og:site_name" content="SBUS">'
             '<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s">\n'
-            '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<meta name="theme-color" content="#0A0C12">\n%s\n'
+            '@@HREFLANG@@\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<meta name="theme-color" content="#0A0C12">\n%s\n'
             '<link rel="stylesheet" href="/assets/style.css">\n</head>\n<body>\n<div style="width:100%%;background:#0A0C12;color:#F4F1EA;overflow:hidden">\n%s\n</div>\n'
             '<script src="/assets/app.js" defer></script>\n</body>\n</html>\n') % (t, d, robots, url, t, d, url, HEAD_FONTS, body)
 
@@ -661,8 +666,9 @@ def header(active=""):
         '<a href="/" style="display:flex;flex-direction:column;gap:2px">'
         '<span class="gt" style="font-family:%s;font-weight:600;font-size:34px;letter-spacing:8px;line-height:1">SBUS</span>'
         '<span style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:%s">пасажирські перевезення</span></a>'
-        '<nav class="dnav" aria-label="Головне меню" style="display:flex;flex-wrap:wrap;gap:36px;font-size:14px;font-weight:600;letter-spacing:.4px;color:#D8D3C6">%s</nav>'
-        '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">'
+        '<nav class="dnav" aria-label="Головне меню" style="display:flex;flex-wrap:wrap;gap:22px;font-size:14px;font-weight:600;letter-spacing:.4px;color:#D8D3C6">%s</nav>'
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
+        '@@LANGSW@@'
         '<a href="tel:+380000000000" style="font-weight:700;font-size:15px;color:%s">[+380 XX XXX XX XX]</a>'
         '%s%s'
         '<span class="dnav" style="display:flex">%s</span>%s</div>'
@@ -674,7 +680,7 @@ def footer():
     def col(title, links):
         items = "".join('<a class="nl" href="%s" style="font-size:14px;color:%s">%s</a>' % (h, MUTE, t) for t, h in links)
         return ('<div style="flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:14px"><p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:%s">%s</p>%s</div>') % (GOLD, title, items)
-    cols = (col("Напрямки", [("Київ → Кишинів", "/kyiv-kishinev/"), ("Кишинів → Київ", "/kishinev-kyiv/"), ("Німеччина", "/ukraine-germany/"), ("Нідерланди", "/ukraine-netherlands/"), ("Бельгія", "/ukraine-belgium/"), ("Польща", "/ukraine-poland/")]) +
+    cols = (col("Напрямки", [("Київ → Кишинів", "/kyiv-kishinev/"), ("Кишинів → Київ", "/kishinev-kyiv/"), ("Німеччина", "/ukraine-germany/"), ("Нідерланди", "/ukraine-netherlands/"), ("Бельгія", "/ukraine-belgium/"), ("Польща", "/ukraine-poland/"), ("Трансфер в аеропорт Кишинева", "/transfer-aeroport-kyshyniv/")]) +
             col("Інформація", [("Автопарк", "/fleet/"), ("Багаж і повернення", "/info/"), ("Часті запитання", "/info/#faq"), ("Замовити поїздку", "/order/")]) +
             col("Контакти", [("[+380 XX XXX XX XX]", "tel:+380000000000"), ("Написати в WhatsApp", LINKS["wa"]), ("Написати в Telegram", LINKS["tg"]), ("Написати у Viber", LINKS["vb"]), ("[EMAIL]", "/contacts/"), ("Instagram", "https://www.instagram.com/stastsipkovskyi"), ("TikTok", "https://www.tiktok.com/@stastsipkovskyi"), ("пн–пт 09:00–18:00, сб 11:00–15:00", "/contacts/")]))
     brand = ('<div style="flex:2 1 300px;min-width:0"><span class="gt" style="font-family:%s;font-weight:600;font-size:40px;letter-spacing:8px">SBUS</span>'
@@ -767,8 +773,42 @@ def route_page(d):
     order = ["kyiv-kishinev", "kishinev-kyiv", "ukraine-germany", "ukraine-netherlands", "ukraine-belgium", "ukraine-poland"]
     others = [s for s in order if s not in (d["slug"], d["pair"])][:4]
     other = "".join(('<a class="card" href="/%s/" style="flex:1 1 240px;min-width:0;background:%s;border:1px solid %s;border-radius:24px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-family:%s;font-size:24px;font-weight:800">%s</span>%s</a>') % (s, SURF, LINE, SERIF, dir_title(DBY[s]), arrow_svg()) for s in others)
+    if d["kind"] == "md":
+        other = ('<a class="card" href="/transfer-aeroport-kyshyniv/" style="flex:1 1 100%%;min-width:0;background:%s;border:1px solid rgba(232,193,112,.35);border-radius:24px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:12px">'
+                 '<span style="font-family:%s;font-size:26px;font-weight:800">Трансфер Київ — аеропорт Кишинева та назад</span>%s</a>') % (SURF, SERIF, arrow_svg()) + other
     more = '<section style="padding:0 0 120px">' + container('<div class="rv">' + eyebrow("Інші напрямки") + '</div><div style="display:flex;flex-wrap:wrap;gap:20px">%s</div>' % other) + '</section>'
     return page(dir_meta(d)[0], hero + body_main + more + contact_strip() + footer())
+
+
+def airport():
+    chips = ""
+    hero = glow_bg(header("route") + container(
+        '<p class="fu" style="margin:0 0 28px;font-size:13px;color:%s"><a class="nl" href="/">Головна</a> &nbsp;/&nbsp; <a class="nl" href="/kyiv-kishinev/">Київ — Кишинів</a> &nbsp;/&nbsp; <span style="color:%s">Трансфер в аеропорт</span></p>' % (MUTE, GOLD)
+        + '<h1 class="fu d1" style="margin:0 0 24px;font-family:%s;font-weight:800;font-size:68px;line-height:1.05;letter-spacing:-1px">Трансфер Київ — аеропорт Кишинева <span class="gt">та назад</span></h1>' % SERIF
+        + '<p class="fu d2" style="margin:0 0 32px;font-size:19px;line-height:1.7;color:%s;max-width:620px">Мікроавтобус на 7 пасажирських місць. Веземо в обидва боки.</p>' % MUTE
+        + '<div class="fu d3" style="display:flex;flex-wrap:wrap;gap:12px">%s%s%s%s%s</div>' % (
+            ghost("Зателефонувати", "tel:+380000000000", 52), ghost("Viber", LINKS["vb"], 52), ghost("Telegram", LINKS["tg"], 52), ghost("WhatsApp", LINKS["wa"], 52), btn("Замовити поїздку", "#order", h=52)),
+        pad="40px 32px 80px"))
+    li = lambda arr: "".join('<li style="display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid %s;font-size:16px">%s%s</li>' % (LINE, check_svg(), t) for t in arr)
+    salon = ["Volkswagen Crafter, 7 пасажирських місць", "Крісла з регулюванням спинки", "Кондиціонер та обігрів", "Wi-Fi, зарядки USB і Type-C", "Пледи"]
+    steps = [("Заявка", "Залиште заявку на сайті або зателефонуйте."), ("Підтвердження", "Ми зв'яжемося з вами та уточнимо маршрут, дату, час і ціну.")]
+    stx = "".join('<div style="flex:1 1 240px;min-width:0;padding-top:20px;border-top:1px solid rgba(232,193,112,.4)"><span class="gt" style="font-family:%s;font-size:44px;font-weight:800;line-height:1">0%d</span><h3 style="margin:10px 0 6px;font-size:18px;font-weight:700">%s</h3><p style="margin:0;font-size:15px;line-height:1.7;color:%s">%s</p></div>' % (SERIF, i + 1, a, MUTE, b) for i, (a, b) in enumerate(steps))
+    left = ('<div style="flex:1.6 1 560px;min-width:0">'
+            '<div class="rv">' + eyebrow("Комфорт") + h2("У салоні", 44) + '</div>'
+            '<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:stretch;margin:24px 0 72px"><ul style="flex:1 1 300px;min-width:0;margin:0;padding:0;list-style:none;border-top:1px solid %s">%s</ul><div style="flex:1 1 260px;min-width:0">%s</div></div>' % (LINE, li(salon), ph("Салон мікроавтобуса", 360, src="salon-aisle.jpg", pos="50% 55%"))
+            + '<div class="rv">' + eyebrow("Бронювання") + h2("Як забронювати", 44) + '</div><div style="display:flex;flex-wrap:wrap;gap:28px;margin:24px 0 72px">%s</div>' % stx
+            + '<div class="rv">' + eyebrow("Багаж") + h2("Багаж", 44) + '</div><p style="margin:20px 0 0;font-size:17px;line-height:1.8;color:%s;max-width:620px">У вартість входить 1 місце до 20 кг і ручна поклажа до 5 кг. Понад норму: 1,5 євро за кілограм. Перевезення тварин і техніки обговорюємо окремо.</p></div>' % MUTE)
+    side = ('<aside id="order" class="fu d3" style="flex:1 1 360px;min-width:0;scroll-margin-top:24px"><div style="background:rgba(17,21,31,.92);border:1px solid rgba(232,193,112,.35);border-radius:32px;padding:36px;box-shadow:0 40px 90px rgba(0,0,0,.5)">'
+            '<p style="margin:0 0 8px;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:%s">Трансфер</p><h2 style="margin:0 0 24px;font-family:%s;font-size:34px;font-weight:800;line-height:1.1">Замовити поїздку</h2>'
+            '<form class="lead" novalidate style="display:flex;flex-direction:column;gap:16px"><input type="hidden" name="route" value="Трансфер: аеропорт Кишинева">%s%s%s%s%s%s%s'
+            '<p style="margin:0;font-size:13px;line-height:1.6;color:%s">Менеджер зателефонує й підтвердить деталі поїздки.</p></form></div></aside>') % (
+        GOLD, SERIF,
+        field("a_name", "Ім'я"), field("a_tel", "Телефон", kind="tel", ph_text="+380"),
+        field("a_dir", "Напрямок", options=["В аеропорт", "З аеропорту"]), field("a_date", "Дата", kind="date"),
+        field("a_flight", "Номер рейсу", ph_text="Наприклад, W6 1234"), field("a_seats", "Кількість пасажирів", options=["1", "2", "3", "4", "5", "6", "7"]),
+        field("a_msg", "Коментар", rows=3, ph_text="Багаж, діти, побажання") + submit_btn("Замовити поїздку"), MUTE)
+    main = '<section style="padding:40px 0 120px">' + container('<div style="display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">%s%s</div>' % (left, side)) + '</section>'
+    return page("Трансфер Київ — аеропорт Кишинева та назад | SBUS", hero + main + contact_strip() + footer())
 
 
 def order():
@@ -832,6 +872,9 @@ const FIELDS = [
   ['name', "Ім'я"],
   ['tel', 'Телефон'],
   ['pick', 'Адреса посадки'],
+  ['dir', 'Напрямок трансферу'],
+  ['flight', 'Номер рейсу'],
+  ['lang', 'Мова сайту'],
   ['msg', 'Коментар'],
   ['page', 'Сторінка'],
   ['utm_source', 'utm_source'],
@@ -882,6 +925,8 @@ export async function onRequest() {
 '''
 
 APP_JS = r'''(function () {
+  var RU = document.documentElement.lang === 'ru';
+  var T = RU ? { consent: 'Подтвердите согласие на обработку данных.', tel: 'Укажите, пожалуйста, номер телефона.', fail: 'Не удалось отправить. Позвоните нам или напишите в мессенджер.', net: 'Ошибка сети. Позвоните нам или напишите в мессенджер.', ty: '/ru/thank-you/' } : { consent: 'Підтвердіть згоду на обробку даних.', tel: 'Вкажіть, будь ласка, номер телефону.', fail: 'Не вдалося надіслати. Зателефонуйте нам або напишіть у месенджер.', net: 'Помилка мережі. Зателефонуйте нам або напишіть у месенджер.', ty: '/thank-you/' };
   var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
   var q = new URLSearchParams(location.search);
   KEYS.forEach(function (k) {
@@ -915,9 +960,10 @@ APP_JS = r'''(function () {
       var data = {};
       new FormData(form).forEach(function (v, k) { data[k] = String(v); });
       var consent = form.querySelector('[name="consent"]');
-      if (consent && !consent.checked) { show('Підтвердіть згоду на обробку даних.', false); return; }
-      if (!data.tel || data.tel.replace(/\D/g, '').length < 7) { show('Вкажіть, будь ласка, номер телефону.', false); return; }
+      if (consent && !consent.checked) { show(T.consent, false); return; }
+      if (!data.tel || data.tel.replace(/\D/g, '').length < 7) { show(T.tel, false); return; }
       data.page = location.pathname;
+      data.lang = RU ? 'ru' : 'uk';
       KEYS.forEach(function (k) {
         var v = '';
         try { v = sessionStorage.getItem(k) || ''; } catch (e2) {}
@@ -927,12 +973,12 @@ APP_JS = r'''(function () {
       fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok }; }); })
         .then(function (res) {
-          if (res.ok) { location.href = '/thank-you/'; return; }
-          show('Не вдалося надіслати. Зателефонуйте нам або напишіть у месенджер.', false);
+          if (res.ok) { location.href = T.ty; return; }
+          show(T.fail, false);
           if (btn) btn.disabled = false;
         })
         .catch(function () {
-          show('Помилка мережі. Зателефонуйте нам або напишіть у месенджер.', false);
+          show(T.net, false);
           if (btn) btn.disabled = false;
         });
     });
@@ -956,6 +1002,59 @@ def write(path, content):
         f.write(content)
 
 
+
+# ---------------------------------------------------------------- RU version (/ru/...)
+RU_MAP = {}
+_ru_path = os.path.join(HERE, "ru.json")
+if os.path.exists(_ru_path):
+    with open(_ru_path, encoding="utf-8") as _f:
+        RU_MAP = json.load(_f)
+RU_MISSING = []
+
+_TEXT_RE = re.compile(r">([^<>]+)<")
+_ATTR_RE = re.compile(r'(placeholder|aria-label|alt|title|content|value)="([^"]*)"')
+
+
+def _tr(seg):
+    core = seg.strip()
+    if not core or not re.search(r"[А-Яа-яІіЇїЄєҐґ]", core):
+        return seg
+    if core in RU_MAP:
+        return seg.replace(core, RU_MAP[core])
+    if core not in RU_MISSING:
+        RU_MISSING.append(core)
+    return seg
+
+
+def to_ru(html_):
+    html_ = _TEXT_RE.sub(lambda m: ">" + _tr(m.group(1)) + "<", html_)
+    html_ = _ATTR_RE.sub(lambda m: '%s="%s"' % (m.group(1), _tr(m.group(2))), html_)
+
+    def link(m):
+        u = m.group(2)
+        if u.startswith(("/assets/", "/api/", "/favicon", "//")) or not u.startswith("/"):
+            return m.group(0)
+        return '%s="/ru%s"' % (m.group(1), u)
+    return re.sub(r'(href|action)="(/[^"]*)"', link, html_)
+
+
+def lang_finish(html_, path, lang):
+    uk_url = CONFIG["site"] + path
+    ru_url = CONFIG["site"] + "/ru" + path
+    if lang == "ru":
+        html_ = html_.replace('<html lang="uk">', '<html lang="ru">').replace('content="uk_UA"', 'content="ru_RU"')
+        html_ = html_.replace('rel="canonical" href="%s"' % uk_url, 'rel="canonical" href="%s"' % ru_url).replace('og:url" content="%s"' % uk_url, 'og:url" content="%s"' % ru_url)
+    on = "color:%s;font-weight:800" % GOLD
+    off = "color:%s" % MUTE
+    if path == "/404.html":
+        sw, hl = "", ""
+    else:
+        sw = ('<span style="display:flex;gap:8px;font-size:13px;letter-spacing:1px"><a href="%s" hreflang="uk" lang="uk" style="%s">УК</a><span style="color:%s">/</span><a href="/ru%s" hreflang="ru" lang="ru" style="%s">РУ</a></span>'
+              % (path, on if lang == "uk" else off, MUTE, path, on if lang == "ru" else off))
+        hl = ('<link rel="alternate" hreflang="uk" href="%s"><link rel="alternate" hreflang="ru" href="%s"><link rel="alternate" hreflang="x-default" href="%s">' % (uk_url, ru_url, uk_url))
+    return html_.replace("@@LANGSW@@", sw).replace("@@HREFLANG@@", hl)
+
+
 def build():
     pages = []  # (path, fn, title, desc, noindex)
     pages.append(("/", home, "SBUS — пасажирські перевезення: Україна, Молдова, Європа",
@@ -964,6 +1063,7 @@ def build():
         t, desc = dir_meta(d)
         pages.append(("/%s/" % d["slug"], (lambda d=d: route_page(d)), t, desc, False))
     pages += [
+        ("/transfer-aeroport-kyshyniv/", airport, "Трансфер Київ — аеропорт Кишинева та назад | SBUS", "Веземо з Києва в аеропорт Кишинева та з аеропорту до Києва. Мікроавтобус на 7 пасажирських місць. Залиште заявку або зателефонуйте.", False),
         ("/fleet/", fleet, "Автопарк SBUS — мікроавтобуси підвищеного комфорту", "Мікроавтобуси на 7 місць: кондиціонер, обігрів, Wi-Fi, USB і Type-C, пледи. Регулярне технічне обслуговування.", False),
         ("/info/", info, "Багаж і повернення квитків | SBUS", "Правила перевезення багажу, умови повернення квитків і відповіді на часті запитання.", False),
         ("/contacts/", contacts, "Контакти SBUS — телефон, Telegram, WhatsApp, Viber", "Зв'яжіться з нами: телефон, Telegram, WhatsApp, Viber. Підберемо рейс і підтвердимо деталі поїздки.", False),
@@ -979,11 +1079,14 @@ def build():
         # canvas page() sets its own <title>; the site page() already took the title from route_page/others,
         # so make sure the per-page title is the one defined here.
         html_ = re.sub(r"<title>.*?</title>", "<title>%s</title>" % esc_attr(title), html_, count=1)
-        write(path.strip("/") + "/index.html" if path != "/" else "index.html", html_)
+        ru_html = lang_finish(to_ru(html_), path, "ru")
+        write(path.strip("/") + "/index.html" if path != "/" else "index.html", lang_finish(html_, path, "uk"))
+        write("ru/" + path.strip("/") + "/index.html" if path != "/" else "ru/index.html", ru_html)
         if not noindex:
             sitemap.append(CONFIG["site"] + path)
+            sitemap.append(CONFIG["site"] + "/ru" + path)
     META.clear(); META.update(path="/404.html", desc="Сторінку не знайдено", noindex=True)
-    write("404.html", apply_config(notfound()))
+    write("404.html", lang_finish(apply_config(notfound()), "/404.html", "uk"))
     write("assets/style.css", CSS + EXTRA_CSS)
     write("assets/app.js", APP_JS)
     write("functions/api/lead.js", LEAD_JS)
@@ -992,7 +1095,10 @@ def build():
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
           "".join("  <url><loc>%s</loc></url>\n" % u for u in sitemap) + "</urlset>\n")
     write("_headers", "/assets/*\n  Cache-Control: public, max-age=604800\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n")
-    print("built %d pages -> %s" % (len(pages) + 1, OUTDIR))
+    if "--dump-ru" in sys.argv:
+        with open("/tmp/ru_missing.json", "w", encoding="utf-8") as f:
+            json.dump(RU_MISSING, f, ensure_ascii=False, indent=0)
+    print("built %d pages (x2 langs) -> %s; untranslated: %d" % (len(pages) + 1, OUTDIR, len(RU_MISSING)))
 
 
 if __name__ == "__main__":

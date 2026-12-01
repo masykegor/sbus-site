@@ -1,4 +1,6 @@
 (function () {
+  var RU = document.documentElement.lang === 'ru';
+  var T = RU ? { consent: 'Подтвердите согласие на обработку данных.', tel: 'Укажите, пожалуйста, номер телефона.', fail: 'Не удалось отправить. Позвоните нам или напишите в мессенджер.', net: 'Ошибка сети. Позвоните нам или напишите в мессенджер.', ty: '/ru/thank-you/' } : { consent: 'Підтвердіть згоду на обробку даних.', tel: 'Вкажіть, будь ласка, номер телефону.', fail: 'Не вдалося надіслати. Зателефонуйте нам або напишіть у месенджер.', net: 'Помилка мережі. Зателефонуйте нам або напишіть у месенджер.', ty: '/thank-you/' };
   var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
   var q = new URLSearchParams(location.search);
   KEYS.forEach(function (k) {
@@ -32,9 +34,10 @@
       var data = {};
       new FormData(form).forEach(function (v, k) { data[k] = String(v); });
       var consent = form.querySelector('[name="consent"]');
-      if (consent && !consent.checked) { show('Підтвердіть згоду на обробку даних.', false); return; }
-      if (!data.tel || data.tel.replace(/\D/g, '').length < 7) { show('Вкажіть, будь ласка, номер телефону.', false); return; }
+      if (consent && !consent.checked) { show(T.consent, false); return; }
+      if (!data.tel || data.tel.replace(/\D/g, '').length < 7) { show(T.tel, false); return; }
       data.page = location.pathname;
+      data.lang = RU ? 'ru' : 'uk';
       KEYS.forEach(function (k) {
         var v = '';
         try { v = sessionStorage.getItem(k) || ''; } catch (e2) {}
@@ -44,12 +47,12 @@
       fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok }; }); })
         .then(function (res) {
-          if (res.ok) { location.href = '/thank-you/'; return; }
-          show('Не вдалося надіслати. Зателефонуйте нам або напишіть у месенджер.', false);
+          if (res.ok) { location.href = T.ty; return; }
+          show(T.fail, false);
           if (btn) btn.disabled = false;
         })
         .catch(function () {
-          show('Помилка мережі. Зателефонуйте нам або напишіть у месенджер.', false);
+          show(T.net, false);
           if (btn) btn.disabled = false;
         });
     });

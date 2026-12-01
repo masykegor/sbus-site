@@ -70,3 +70,4 @@ details[open] .pl{transform:rotate(45deg)}
 [style*="max-width:1200px"],[style*="max-width:1100px"],[style*="max-width:960px"],[style*="max-width:880px"]{padding-left:20px!important;padding-right:20px!important}
 [style*="padding:48px"],[style*="padding:44px"],[style*="padding:40px"],[style*="padding:36px"]{padding:24px!important}
 }
+form.lead>div{flex:0 0 auto!important}

@@ -1,19 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://sbus.europe/</loc></url>
+  <url><loc>https://sbus.europe/ru/</loc></url>
   <url><loc>https://sbus.europe/kyiv-kishinev/</loc></url>
+  <url><loc>https://sbus.europe/ru/kyiv-kishinev/</loc></url>
   <url><loc>https://sbus.europe/kishinev-kyiv/</loc></url>
+  <url><loc>https://sbus.europe/ru/kishinev-kyiv/</loc></url>
   <url><loc>https://sbus.europe/ukraine-germany/</loc></url>
+  <url><loc>https://sbus.europe/ru/ukraine-germany/</loc></url>
   <url><loc>https://sbus.europe/germany-ukraine/</loc></url>
+  <url><loc>https://sbus.europe/ru/germany-ukraine/</loc></url>
   <url><loc>https://sbus.europe/ukraine-netherlands/</loc></url>
+  <url><loc>https://sbus.europe/ru/ukraine-netherlands/</loc></url>
   <url><loc>https://sbus.europe/netherlands-ukraine/</loc></url>
+  <url><loc>https://sbus.europe/ru/netherlands-ukraine/</loc></url>
   <url><loc>https://sbus.europe/ukraine-belgium/</loc></url>
+  <url><loc>https://sbus.europe/ru/ukraine-belgium/</loc></url>
   <url><loc>https://sbus.europe/belgium-ukraine/</loc></url>
+  <url><loc>https://sbus.europe/ru/belgium-ukraine/</loc></url>
   <url><loc>https://sbus.europe/ukraine-poland/</loc></url>
+  <url><loc>https://sbus.europe/ru/ukraine-poland/</loc></url>
   <url><loc>https://sbus.europe/poland-ukraine/</loc></url>
+  <url><loc>https://sbus.europe/ru/poland-ukraine/</loc></url>
+  <url><loc>https://sbus.europe/transfer-aeroport-kyshyniv/</loc></url>
+  <url><loc>https://sbus.europe/ru/transfer-aeroport-kyshyniv/</loc></url>
   <url><loc>https://sbus.europe/fleet/</loc></url>
+  <url><loc>https://sbus.europe/ru/fleet/</loc></url>
   <url><loc>https://sbus.europe/info/</loc></url>
+  <url><loc>https://sbus.europe/ru/info/</loc></url>
   <url><loc>https://sbus.europe/contacts/</loc></url>
+  <url><loc>https://sbus.europe/ru/contacts/</loc></url>
   <url><loc>https://sbus.europe/order/</loc></url>
+  <url><loc>https://sbus.europe/ru/order/</loc></url>
   <url><loc>https://sbus.europe/privacy/</loc></url>
+  <url><loc>https://sbus.europe/ru/privacy/</loc></url>
 </urlset>
