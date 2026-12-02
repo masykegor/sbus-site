@@ -361,7 +361,7 @@ def route():
     stx = "".join(('<div class="rv" style="position:relative;padding:0 0 40px 48px"><span class="pulse" style="position:absolute;left:0;top:4px;width:16px;height:16px;border-radius:50%%;background:%s"></span><h3 style="margin:0 0 6px;font-family:%s;font-weight:800;font-size:30px">%s</h3><p style="margin:0;font-size:15px;color:%s">%s</p></div>') % (GOLD, SERIF, a_, MUTE, b_) for a_, b_ in stops)
     left = ('<div style="flex:1.6 1 560px;min-width:0">'
             '<div class="rv">' + eyebrow("Розклад") + h2("Дні виїзду", 44) + '</div><div style="border-top:1px solid %s;margin-bottom:80px">%s</div>' % (LINE, rows)
-            + '<div class="rv">' + eyebrow("Маршрут") + h2("Зупинки", 44) + '</div><div style="position:relative;margin-top:24px;margin-bottom:60px"><div class="barY" aria-hidden="true" style="position:absolute;left:7px;top:8px;bottom:40px;width:1px;background:linear-gradient(180deg,%s,rgba(232,193,112,.1))"></div>%s</div>' % (GOLD, stx)
+            + routes_block(d)
             + '<div class="rv">' + eyebrow("Комфорт") + h2("Що входить", 44) + '</div><ul style="margin:0;padding:0;list-style:none;border-top:1px solid %s">%s</ul></div>' % (LINE, "".join('<li style="display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid %s;font-size:16px">%s%s</li>' % (LINE, check_svg(), t) for t in ["Одне місце багажу до 20 кг", "Ручна поклажа до 5 кг", "Wi-Fi, USB та Type-C", "Кондиціонер, обігрів, пледи"])))
     side = ('<aside class="fu d3" style="flex:1 1 360px;min-width:0"><div style="background:rgba(17,21,31,.92);border:1px solid rgba(232,193,112,.35);border-radius:32px;padding:36px;box-shadow:0 40px 90px rgba(0,0,0,.5)">'
             '<p style="margin:0 0 8px;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:%s">Київ → Кишинів</p><h2 style="margin:0 0 24px;font-family:%s;font-size:34px;font-weight:800;line-height:1.1">Залишити заявку</h2>'
@@ -739,6 +739,42 @@ def dir_tabs_site(d):
     return '<div class="fu d2" style="display:flex;flex-wrap:wrap;gap:12px;margin:0 0 32px">%s</div>' % out
 
 
+MD_ROUTES = [["Київ", "Житомир", "Бердичів", "Вінниця", "Могилів-Подільський", "Сороки", "Кишинів"],
+             ["Київ", "Біла Церква", "Умань", "Вінниця", "Могилів-Подільський", "Сороки", "Кишинів"]]
+UA_STOPS = ["Харків", "Полтава", "Київ", "Житомир", "Львів", "Шегині"]
+COVER = {"Польща": [("Північ", "до Варшави та Познані"), ("Південь", "уся територія")],
+         "Німеччина": [("Північ", "до Бремена"), ("Південь", "Мюнхен, Саарбрюкен")],
+         "Бельгія": [("Покриття", "уся країна")]}
+
+
+def tl(items, title_px=30):
+    """Vertical timeline with a gold dot per stop. items: list of (title, subtitle)."""
+    n = "".join(('<div class="rv" style="position:relative;padding:0 0 28px 40px"><span class="pulse" style="position:absolute;left:0;top:6px;width:14px;height:14px;border-radius:50%%;background:%s"></span>'
+                 '<h3 style="margin:0;font-family:%s;font-weight:800;font-size:%dpx;line-height:1.2">%s</h3>%s</div>') % (GOLD, SERIF, title_px, a_,
+                 ('<p style="margin:6px 0 0;font-size:15px;color:%s">%s</p>' % (MUTE, b_)) if b_ else "") for a_, b_ in items)
+    return ('<div style="position:relative"><div class="barY" aria-hidden="true" style="position:absolute;left:6px;top:10px;bottom:34px;width:1px;background:linear-gradient(180deg,%s,rgba(232,193,112,.1))"></div>%s</div>') % (GOLD, n)
+
+
+def chain(cities):
+    return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px">%s</div>' % '<span aria-hidden="true" style="color:%s">→</span>'.join(
+        '<span style="border:1px solid rgba(232,193,112,.35);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600">%s</span>' % c for c in cities)
+
+
+def routes_block(d):
+    """Eyebrow + heading + city lists for a direction page."""
+    if d["kind"] == "md":
+        rts = MD_ROUTES if d["slug"] == "kyiv-kishinev" else [list(reversed(r)) for r in MD_ROUTES]
+        cols = "".join('<div style="flex:1 1 260px;min-width:0"><p style="margin:0 0 20px;font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:%s">Маршрут %d</p>%s</div>' % (GOLD, i + 1, tl([(c, "") for c in r], 24)) for i, r in enumerate(rts))
+        return ('<div class="rv">' + eyebrow("Маршрут") + h2("Через які міста їдемо", 44) + '</div><div style="display:flex;flex-wrap:wrap;gap:40px;margin:28px 0 60px">%s</div>' % cols)
+    ua = UA_STOPS if d["kind"] == "out" else list(reversed(UA_STOPS))
+    out = ('<div class="rv">' + eyebrow("Маршрут") + h2("Міста в Україні", 44) + '</div><div style="margin:28px 0 60px">%s</div>' % tl([(c, "Кордон" if c == "Шегині" else "") for c in ua], 26))
+    cov = COVER.get(d["country"])
+    if cov:
+        rows = "".join('<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;padding:20px 0;border-bottom:1px solid %s;font-size:16px"><strong style="flex:1 1 120px">%s</strong><span style="flex:2 1 220px;color:%s">%s</span></div>' % (LINE, a_, MUTE, b_) for a_, b_ in cov)
+        out += ('<div class="rv">' + eyebrow("Покриття") + h2("Куди ми доставляємо" if d["kind"] == "out" else "Звідки забираємо", 44) + '</div><div style="border-top:1px solid %s;margin:24px 0 60px">%s</div>' % (LINE, rows))
+    return out
+
+
 def route_page(d):
     title = dir_title(d)
     chips = "".join('<span class="fu d3" style="display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(232,193,112,.35);border-radius:999px;padding:10px 20px;font-size:14px;font-weight:600">%s</span>' % t for t in ["7 місць", "Багаж у вартості", "Wi-Fi і зарядки"])
@@ -754,13 +790,13 @@ def route_page(d):
     incl = "".join('<li style="display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid %s;font-size:16px">%s%s</li>' % (LINE, check_svg(), t) for t in ["Одне місце багажу до 20 кг", "Ручна поклажа до 5 кг", "Wi-Fi, USB та Type-C", "Кондиціонер, обігрів, пледи"])
     left = ('<div style="flex:1.6 1 560px;min-width:0">'
             '<div class="rv">' + eyebrow("Розклад") + h2("Дні виїзду", 44) + '</div><div style="border-top:1px solid %s;margin-bottom:80px">%s</div>' % (LINE, rows)
-            + '<div class="rv">' + eyebrow("Маршрут") + h2("Зупинки", 44) + '</div><div style="position:relative;margin-top:24px;margin-bottom:60px"><div class="barY" aria-hidden="true" style="position:absolute;left:7px;top:8px;bottom:40px;width:1px;background:linear-gradient(180deg,%s,rgba(232,193,112,.1))"></div>%s</div>' % (GOLD, stx)
+            + routes_block(d)
             + '<div class="rv">' + eyebrow("Комфорт") + h2("Що входить", 44) + '</div><ul style="margin:0;padding:0;list-style:none;border-top:1px solid %s">%s</ul></div>' % (LINE, incl))
     city = ""
     if d["kind"] == "out":
-        city = field("r_city", "Звідки", options=["Київ", "Харків", "Полтава"])
+        city = field("r_city", "Звідки", options=["Київ", "Харків", "Полтава", "Житомир", "Львів"])
     elif d["kind"] == "back":
-        city = field("r_city", "Куди", options=["Київ", "Харків", "Полтава"])
+        city = field("r_city", "Куди", options=["Київ", "Харків", "Полтава", "Житомир", "Львів"])
     side = ('<aside class="fu d3" style="flex:1 1 360px;min-width:0"><div style="background:rgba(17,21,31,.92);border:1px solid rgba(232,193,112,.35);border-radius:32px;padding:36px;box-shadow:0 40px 90px rgba(0,0,0,.5)">'
             '<p style="margin:0 0 8px;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:%s">%s</p><h2 style="margin:0 0 24px;font-family:%s;font-size:34px;font-weight:800;line-height:1.1">Залишити заявку</h2>'
             '<form class="lead" novalidate style="display:flex;flex-direction:column;gap:16px"><input type="hidden" name="route" value="%s">%s%s%s%s%s%s'
@@ -796,6 +832,7 @@ def airport():
     left = ('<div style="flex:1.6 1 560px;min-width:0">'
             '<div class="rv">' + eyebrow("Комфорт") + h2("У салоні", 44) + '</div>'
             '<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:stretch;margin:24px 0 72px"><ul style="flex:1 1 300px;min-width:0;margin:0;padding:0;list-style:none;border-top:1px solid %s">%s</ul><div style="flex:1 1 260px;min-width:0">%s</div></div>' % (LINE, li(salon), ph("Салон мікроавтобуса", 360, src="salon-aisle.jpg", pos="50% 55%"))
+            + '<div class="rv">' + eyebrow("Маршрут") + h2("Через які міста їдемо", 44) + '</div><div style="display:flex;flex-direction:column;gap:20px;margin:24px 0 72px">%s%s</div>' % (chain(MD_ROUTES[0][:-1] + ["Кишинів (аеропорт)"]), chain(MD_ROUTES[1][:-1] + ["Кишинів (аеропорт)"]))
             + '<div class="rv">' + eyebrow("Бронювання") + h2("Як забронювати", 44) + '</div><div style="display:flex;flex-wrap:wrap;gap:28px;margin:24px 0 72px">%s</div>' % stx
             + '<div class="rv">' + eyebrow("Багаж") + h2("Багаж", 44) + '</div><p style="margin:20px 0 0;font-size:17px;line-height:1.8;color:%s;max-width:620px">У вартість входить 1 місце до 20 кг і ручна поклажа до 5 кг. Понад норму: 1,5 євро за кілограм. Перевезення тварин і техніки обговорюємо окремо.</p></div>' % MUTE)
     side = ('<aside id="order" class="fu d3" style="flex:1 1 360px;min-width:0;scroll-margin-top:24px"><div style="background:rgba(17,21,31,.92);border:1px solid rgba(232,193,112,.35);border-radius:32px;padding:36px;box-shadow:0 40px 90px rgba(0,0,0,.5)">'
